@@ -1,5 +1,5 @@
-from typing import List, Dict, Any
-from unittest.mock import patch, Mock
+from typing import Any, Dict, List
+from unittest.mock import Mock, patch
 
 from src.API_class import HeadHunterAPI
 

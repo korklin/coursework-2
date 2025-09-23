@@ -1,8 +1,9 @@
 from dataclasses import dataclass
-from typing import Dict, Any, List
+from typing import Any, Dict, List, Optional
 
 
 # Класс для вакансий
+
 
 @dataclass
 class Vacancy:
@@ -18,16 +19,17 @@ class Vacancy:
     - area: регион/город
     Реализовано сравнение вакансий по средней зарплате.
     """
+
     title: str
     url: str
-    salary_from: int = 0
-    salary_to: int = 0
-    currency: str = 'Не указана'
-    description: str =''
-    employer: str = ''
-    area: str = ''
+    salary_from: Optional[int] = None
+    salary_to: Optional[int] = None
+    currency: str = "Не указана"
+    description: str = ""
+    employer: str = ""
+    area: str = ""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # Валидация: приводим зарплаты к int и нормализуем отсутствие
         try:
             if self.salary_from is None:
@@ -41,7 +43,7 @@ class Vacancy:
             self.salary_to = 0
 
         if not self.currency:
-            self.currency = 'Не указана'
+            self.currency = "Не указана"
 
         self.title = str(self.title).strip()
         self.url = str(self.url).strip()
@@ -51,11 +53,11 @@ class Vacancy:
 
     def salary_average(self) -> float:
         """Средняя зарплата. Если ни одна из границ не указана - возвращает 0."""
-        if self.salary_from > 0 and self.salary_to >0:
-            return (self.salary_from + self.salary_to) / 2
-        if self.salary_from > 0:
+        if self.salary_from is not None and self.salary_from > 0:
+            if self.salary_to is not None and self.salary_to > 0:
+                return (self.salary_from + self.salary_to) / 2
             return float(self.salary_from)
-        if self.salary_to > 0:
+        if self.salary_to is not None and self.salary_to > 0:
             return float(self.salary_to)
         return 0.0
 
@@ -72,43 +74,43 @@ class Vacancy:
         return self.salary_average() == other.salary_average()
 
     def to_dict(self) -> Dict[str, Any]:
-        return{
-        'title': self.title,
-        'url': self.url,
-        'salary_from': self.salary_from,
-        'salary_to': self.salary_to,
-        'currency': self.currency,
-        'description': self.description,
-        'employer': self.employer,
-        'area': self.area
+        return {
+            "title": self.title,
+            "url": self.url,
+            "salary_from": self.salary_from,
+            "salary_to": self.salary_to,
+            "currency": self.currency,
+            "description": self.description,
+            "employer": self.employer,
+            "area": self.area,
         }
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Vacancy":
         return cls(
-            title=data.get('title', ''),
-            url=data.get('url', ''),
-            salary_from=data.get('salary_from'),
-            salary_to=data.get('salary_to'),
-            currency=data.get('currency', 'Не указана'),
-            description=data.get('description', ''),
-            employer=data.get('employer', ''),
-            area=data.get('area', ''),
+            title=data.get("title", ""),
+            url=data.get("url", ""),
+            salary_from=int(data.get("salary_from") or 0),
+            salary_to=int(data.get("salary_to") or 0),
+            currency=data.get("currency", "Не указана"),
+            description=data.get("description", ""),
+            employer=data.get("employer", ""),
+            area=data.get("area", ""),
         )
 
     @classmethod
     def from_hh_json(cls, item: Dict[str, Any]) -> "Vacancy":
         """Преобразование структуры hh.ru -> Vacancy."""
 
-        title = item.get('name') or item.get('title') or ''
-        url = item.get('alternative_url') or item.get('url') or ''
-        salary = item.get('salary')
+        title = item.get("name") or item.get("title") or ""
+        url = item.get("alternative_url") or item.get("url") or ""
+        salary = item.get("salary")
         salary_from = 0
         salary_to = 0
-        currency = 'Не указана'
+        currency = "Не указана"
         if salary:
-            sf = salary.get('from')
-            st = salary.get('to')
+            sf = salary.get("from")
+            st = salary.get("to")
             if sf is not None:
                 try:
                     salary_from = int(sf)
@@ -119,11 +121,15 @@ class Vacancy:
                     salary_to = int(st)
                 except (ValueError, TypeError):
                     salary_to = 0
-            currency = salary.get('currency') or 'Не указана'
+            currency = salary.get("currency") or "Не указана"
 
-        description = item.get('snippet', {}).get('responsibility') or item.get('snippet', {}).get('requirement') or ''
-        employer = (item.get('employer') or {}).get('name', '')
-        area = (item.get('area') or {}).get('name', '')
+        description = (
+            item.get("snippet", {}).get("responsibility")
+            or item.get("snippet", {}).get("requirement")
+            or ""
+        )
+        employer = (item.get("employer") or {}).get("name", "")
+        area = (item.get("area") or {}).get("name", "")
 
         return cls(
             title=title,

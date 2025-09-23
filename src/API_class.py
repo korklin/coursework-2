@@ -1,7 +1,6 @@
-
-from typing import List, Dict, Any, Optional
-
 import abc
+from typing import Any, Dict, List, Optional, cast
+
 import requests
 
 
@@ -14,9 +13,10 @@ class JobAPI(abc.ABC):
 
 
 # Класс для HeadHunter
-
 class HeadHunterAPI(JobAPI):
-    def __init__(self, per_page: int = 20, area: Optional[int] =None, timeout: int = 10):
+    def __init__(
+        self, per_page: int = 20, area: Optional[int] = None, timeout: int = 10
+    ):
         self.base_url = "https://api.hh.ru/vacancies"
         self.per_page = per_page
         self.area = area
@@ -30,16 +30,18 @@ class HeadHunterAPI(JobAPI):
         results: List[Dict[str, Any]] = []
         headers = {"User-Agent": "hh_course_project/1.0 (+https://example.com)"}
         for page in range(pages):
-            params = {'text': query, 'page': page, 'per_page': self.per_page}
+            params = cast(dict, {"text": query, "page": page, "per_page": self.per_page})
             if self.area is not None:
-                params['area'] = self.area
+                params["area"] = self.area
             try:
-                resp = requests.get(self.base_url, params=params, headers=headers, timeout=self.timeout)
+                resp = requests.get(
+                    self.base_url, params=params, headers=headers, timeout=self.timeout
+                )
                 resp.raise_for_status()
                 data = resp.json()
-                items = data.get('items') or []
+                items = data.get("items") or []
                 results.extend(items)
-                if page >= data.get('pages', 0) -1:
+                if page >= data.get("pages", 0) - 1:
                     break
             except requests.RequestException:
                 break
