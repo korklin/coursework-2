@@ -1,14 +1,13 @@
 
-from collections import abc
 from typing import List, Dict, Any, Optional
-from urllib import request
 
+import abc
 import requests
 
 
 # Абстрактный класс для API
 class JobAPI(abc.ABC):
-    @abc.abstractmathod
+    @abc.abstractmethod
     def get_vacancies(self, query: str, pages: int = 1) -> List[Dict[str, Any]]:
         """Должен вернуть список словарей."""
         raise NotImplementedError
@@ -35,7 +34,7 @@ class HeadHunterAPI(JobAPI):
             if self.area is not None:
                 params['area'] = self.area
             try:
-                resp = request.get(self.base_url, params=params, headers=headers, timeout=self.timeout)
+                resp = requests.get(self.base_url, params=params, headers=headers, timeout=self.timeout)
                 resp.raise_for_status()
                 data = resp.json()
                 items = data.get('items') or []
